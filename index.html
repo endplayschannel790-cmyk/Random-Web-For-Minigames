@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GG EZ // Neon Arcade</title>
+  <style>
+    :root {
+      --bg: #0b0c15;
+      --card: #151726;
+      --neon-cyan: #00f3ff;
+      --neon-pink: #ff007f;
+      --neon-yellow: #ffe600;
+      --text: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 5%;
+      border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+      background: rgba(11, 12, 21, 0.9);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
+    }
+
+    .logo span {
+      color: var(--neon-pink);
+    }
+
+    .xp-badge {
+      background: var(--card);
+      border: 1px solid var(--neon-yellow);
+      color: var(--neon-yellow);
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      box-shadow: 0 0 10px rgba(255, 230, 0, 0.2);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem 5%;
+    }
+
+    /* Hero & Mini-Game */
+    .arcade-box {
+      background: var(--card);
+      border: 2px solid var(--neon-cyan);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 0 25px rgba(0, 243, 255, 0.15);
+      margin-bottom: 2.5rem;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      margin-bottom: 1.5rem;
+    }
+
+    #arena {
+      position: relative;
+      height: 260px;
+      background: #080910;
+      border: 1px dashed rgba(255, 0, 127, 0.5);
+      border-radius: 12px;
+      margin: 1.5rem 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #target {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--neon-pink), #99004d);
+      border: 3px solid #fff;
+      box-shadow: 0 0 18px var(--neon-pink);
+      cursor: pointer;
+      display: none;
+      transition: transform 0.08s ease;
+    }
+
+    #target:active {
+      transform: scale(0.85);
+    }
+
+    .hud {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+    }
+
+    .btn {
+      background: linear-gradient(90deg, var(--neon-cyan), #0099ff);
+      color: #05050a;
+      border: none;
+      padding: 0.8rem 1.8rem;
+      font-size: 1rem;
+      font-weight: 800;
+      border-radius: 8px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px rgba(0, 243, 255, 0.6);
+    }
+
+    .btn-pink {
+      background: linear-gradient(90deg, var(--neon-pink), #ff4da6);
+      color: #fff;
+    }
+
+    .btn-pink:hover {
+      box-shadow: 0 0 18px rgba(255, 0, 127, 0.6);
+    }
+
+    /* Fun Widgets Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card h2 {
+      color: var(--neon-yellow);
+      font-size: 1.3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .output-box {
+      background: #080910;
+      border-left: 3px solid var(--neon-pink);
+      padding: 1rem;
+      border-radius: 6px;
+      margin: 1rem 0;
+      min-height: 75px;
+      display: flex;
+      align-items: center;
+      font-style: italic;
+      color: #cbd5e1;
+    }
+
+    .vibe-buttons {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .chip {
+      background: #1e2238;
+      color: var(--text);
+      border: 1px solid var(--neon-cyan);
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .chip:hover {
+      background: var(--neon-cyan);
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">GG<span>//</span>EZ</div>
+    <div class="xp-badge">Total XP: <span id="xp">0</span></div>
+  </nav>
+
+  <main>
+    <!-- Playable Reflex Aim Trainer -->
+    <section class="arcade-box">
+      <h1>Aim Trainer // Reflex Rush</h1>
+      <p class="subtitle">Click as many glowing orbs as you can in 15 seconds to farm XP.</p>
+
+      <div class="hud">
+        <div>Score: <span id="score" style="color: var(--neon-cyan);">0</span></div>
+        <div>Time: <span id="timer" style="color: var(--neon-pink);">15</span>s</div>
+        <div>High Score: <span id="high-score" style="color: var(--neon-yellow);">0</span></div>
+      </div>
+
+      <div id="arena">
+        <p id="arena-msg">Hit "Start Round" to test your reaction speed!</p>
+        <div id="target"></div>
+      </div>
+
+      <button class="btn" id="start-btn" onclick="startGame()">Start Round</button>
+    </section>
+
+    <!-- Fun Interactive Cards -->
+    <section class="grid">
+      <!-- Excuse Generator -->
+      <div class="card">
+        <div>
+          <h2>Gamer Excuse Generator</h2>
+          <p style="font-size: 0.9rem; color: #94a3b8;">Lost a match? Blame anything except your own aim.</p>
+          <div class="output-box" id="excuse-text">
+            "Click below to generate a certified pro-level excuse."
+          </div>
+        </div>
+        <button class="btn btn-pink" onclick="newExcuse()">Generate Excuse</button>
+      </div>
+
+      <!-- Theme / Sound Vibe Switcher -->
+      <div class="card">
+        <div>
+          <h2>Arcade Theme Overdrive</h2>
+          <p style="font-size: 0.9rem; color: #94a3b8;">Switch the neon color scheme of the entire site on the fly.</p>
+          <div class="output-box" id="vibe-status">
+            Current Mode: Cyberpunk Cyan
+          </div>
+        </div>
+        <div class="vibe-buttons">
+          <button class="chip" onclick="setTheme('#00f3ff', '#ff007f', 'Cyberpunk Cyan')">Cyberpunk</button>
+          <button class="chip" onclick="setTheme('#39ff14', '#ffe600', 'Toxic Matrix')">Matrix Green</button>
+          <button class="chip" onclick="setTheme('#ff9900', '#ff0055', 'Solar Flare')">Solar Flare</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let score = 0;
+    let highScore = 0;
+    let totalXP = 0;
+    let timeLeft = 15;
+    let gameInterval = null;
+    let isPlaying = false;
+
+    const arena = document.getElementById('arena');
+    const target = document.getElementById('target');
+    const scoreEl = document.getElementById('score');
+    const timerEl = document.getElementById('timer');
+    const highScoreEl = document.getElementById('high-score');
+    const xpEl = document.getElementById('xp');
+    const msgEl = document.getElementById('arena-msg');
+    const startBtn = document.getElementById('start-btn');
+
+    function moveTarget() {
+      const maxX = arena.clientWidth - 64;
+      const maxY = arena.clientHeight - 64;
+      const randomX = Math.floor(Math.random() * maxX);
+      const randomY = Math.floor(Math.random() * maxY);
+      target.style.left = randomX + 'px';
+      target.style.top = randomY + 'px';
+    }
+
+    target.addEventListener('click', () => {
+      if (!isPlaying) return;
+      score++;
+      totalXP += 10;
+      scoreEl.textContent = score;
+      xpEl.textContent = totalXP;
+      moveTarget();
+    });
+
+    function startGame() {
+      if (isPlaying) return;
+      isPlaying = true;
+      score = 0;
+      timeLeft = 15;
+      scoreEl.textContent = score;
+      timerEl.textContent = timeLeft;
+      msgEl.style.display = 'none';
+      target.style.display = 'block';
+      startBtn.disabled = true;
+      startBtn.textContent = 'Game In Progress...';
+      moveTarget();
+
+      gameInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      clearInterval(gameInterval);
+      isPlaying = false;
+      target.style.display = 'none';
+      msgEl.style.display = 'block';
+      msgEl.textContent = `GG! You scored ${score} hits (+${score * 10} XP).`;
+      startBtn.disabled = false;
+      startBtn.textContent = 'Play Again';
+
+      if (score > highScore) {
+        highScore = score;
+        highScoreEl.textContent = highScore;
+      }
+    }
+
+    const excuses = [
+      "My ping spiked to 999ms right when I pressed fire.",
+      "Sun glare hit my monitor at the exact wrong frame.",
+      "My cat stepped on my DPI button mid-fight.",
+      "I was testing a new sensitivity—that wasn't even my real aim.",
+      "The hitbox on that character is literally broken.",
+      "My controller batteries died for 0.4 seconds.",
+      "I was lagging in real life."
+    ];
+
+    function newExcuse() {
+      const random = excuses[Math.floor(Math.random() * excuses.length)];
+      document.getElementById('excuse-text').textContent = `"${random}"`;
+      totalXP += 5;
+      xpEl.textContent = totalXP;
+    }
+
+    function setTheme(primary, secondary, name) {
+      document.documentElement.style.setProperty('--neon-cyan', primary);
+      document.documentElement.style.setProperty('--neon-pink', secondary);
